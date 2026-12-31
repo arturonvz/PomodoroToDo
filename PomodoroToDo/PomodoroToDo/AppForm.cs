@@ -77,8 +77,8 @@ namespace Desktop_Pomodoro_Tracker
             darkenedRed = DarkenColor(ColorTranslator.FromHtml("#a94442"), 0.7);
             darkenedGreen = DarkenColor(ColorTranslator.FromHtml("#388f38"), 0.7);
             darkenedBlue = DarkenColor(ColorTranslator.FromHtml("#337ab7"), 0.7);
-            this.BackColor = ColorTranslator.FromHtml(CurrentColorHex);
 
+            this.BackColor = ColorTranslator.FromHtml(CurrentColorHex);
             // Asignar el ContextMenuStrip al label
             lblCurrentMode.ContextMenuStrip = contextMenu;
 
@@ -203,7 +203,7 @@ body[data-theme=dark] .c-timer.short button {
 body[data-theme=dark] .c-timer.long button {
     background-color: " + colorLong + @" !important;
 }";
-
+                
                 // Escapar las comillas en el CSS para la inyección
                 darkThemeCss = darkThemeCss.Replace("'", "\\'");
                 darkThemeCss = darkThemeCss.Replace("\"", "\\\"");
@@ -308,33 +308,44 @@ body[data-theme=dark] .c-timer.long button {
             }
         }
 
-        private void webViewToDo_NavigationCompleted(object sender, CoreWebView2NavigationCompletedEventArgs e)
+        private async void webViewToDo_NavigationCompleted(object sender, CoreWebView2NavigationCompletedEventArgs e)
         {
-            // CSS que deseas inyectar
-            string css = @"
-        const style = document.createElement('style');
-        style.textContent = `
-            .taskItem.selected .taskItem-body {
-                background: #896643 !important;
-            }
-        `;
-        document.head.append(style);
+            if (!e.IsSuccess) return;
+
+            // JS que inyecta CSS
+            string injectCssScript = @"
+        (function() {
+            const style = document.createElement('style');
+            style.textContent = `
+                /* Task seleccionado */
+                .taskItem.selected .taskItem-body {
+                    background: #896643 !important;
+                }
+
+                /* Ocultar barra derecha: Sort / Group / Share */
+                .taskToolbar-right {
+                    display: none !important;
+                }
+            `;
+            document.head.appendChild(style);
+        })();
     ";
 
-            // Ejecutar el script para inyectar el CSS
-            webViewToDo.CoreWebView2.ExecuteScriptAsync(css);
+            await webViewToDo.CoreWebView2.ExecuteScriptAsync(injectCssScript);
 
-            // Script para seleccionar la lista "My Day"
-            string script = @"
+            // Seleccionar automáticamente "My Day"
+            string selectMyDayScript = @"
         (function() {
-            // Busca el elemento que corresponde a 'My Day' y simula un clic.
-            const myDayElement = document.querySelector('button[data-test-id=""my-day-sidebar-button""]');
+            const myDayElement = document.querySelector(
+                'button[data-test-id=""my-day-sidebar-button""]'
+            );
             if (myDayElement) {
                 myDayElement.click();
             }
         })();
     ";
 
+            await webViewToDo.CoreWebView2.ExecuteScriptAsync(selectMyDayScript);
         }
     }
 }

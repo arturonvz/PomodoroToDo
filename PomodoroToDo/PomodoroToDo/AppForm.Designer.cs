@@ -109,6 +109,7 @@
             // 
             // splitContainer1
             // 
+            splitContainer1.BackColor = Color.Transparent;
             splitContainer1.Dock = DockStyle.Fill;
             splitContainer1.FixedPanel = FixedPanel.Panel1;
             splitContainer1.Location = new Point(3, 73);
